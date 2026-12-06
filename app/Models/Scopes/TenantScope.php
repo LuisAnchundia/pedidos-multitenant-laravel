@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models\Scopes;
+
+use App\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Scope;
+
+class TenantScope implements Scope
+{
+    /**
+     * Aplica el filtro de aislamiento por tenant a nivel de fila.
+     */
+    public function apply(Builder $builder, Model $model): void
+    {
+        $tenantId = app(TenantContext::class)->id();
+
+        if ($tenantId !== null) {
+            $builder->where($model->qualifyColumn('tenant_id'), $tenantId);
+        }
+    }
+}
