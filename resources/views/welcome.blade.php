@@ -326,13 +326,13 @@
             </div>
           </article>
 
-          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded p-6 flex flex-col justify-between gap-2 transition-colors duration-state-change">
-            <header class="flex items-center justify-between">
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded p-5 flex flex-col justify-between gap-2 transition-colors duration-state-change">
+            <header class="flex items-center justify-between gap-2">
               <h2 class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Total vendido ($)</h2>
-              <span class="material-symbols-outlined text-[18px] text-light-on-surface-subtle dark:text-dark-on-surface-subtle" aria-hidden="true">payments</span>
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" aria-hidden="true">payments</span>
             </header>
             <div class="flex flex-col gap-0.5">
-              <p id="metric-total-sales" class="font-metric text-metric-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">$0.00</p>
+              <p id="metric-total-sales" class="font-metric text-2xl xl:text-metric-lg text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">$0.00</p>
               <span class="font-body text-body-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle">Órdenes activas con IVA</span>
             </div>
           </article>
@@ -926,19 +926,19 @@
         emptyState.classList.add('hidden');
         tbody.innerHTML = filtered.map((order) => `
           <tr class="hover:bg-light-canvas dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
-            <td class="py-4 px-6">
+            <td class="py-4 px-5 whitespace-nowrap">
               <span class="font-code text-code-sm text-light-on-surface dark:text-dark-on-surface">${escapeHtml(order.order_number)}</span>
             </td>
-            <td class="py-4 px-6">
+            <td class="py-4 px-5">
               <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${escapeHtml(order.customer_name)}</span>
             </td>
-            <td class="py-4 px-6 text-right">
+            <td class="py-4 px-5 text-right whitespace-nowrap">
               <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${formatMoney(order.total)}</span>
             </td>
-            <td class="py-4 px-6">
+            <td class="py-4 px-5 whitespace-nowrap">
               ${renderBadge(order.status_label)}
             </td>
-            <td class="py-4 px-6 text-right">
+            <td class="py-4 px-5 text-right whitespace-nowrap">
               <button type="button" data-open-order="${order.id}" class="view-detail-btn font-label text-label-md text-light-link dark:text-dark-link hover:underline transition-colors duration-state-change">
                 Ver detalle →
               </button>
