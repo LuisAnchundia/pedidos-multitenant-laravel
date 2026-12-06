@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "luisanchundia/pedidos-multitenant-laravel",
     "type": "project",
-    "description": "Backend API RESTful SaaS multitenant para procesamiento transaccional de pedidos con Laravel y PostgreSQL.",
+    "description": "PedidoFlow — Plataforma Multiempresa de Gestión de Pedidos. Backend en Laravel y PostgreSQL.",
     "keywords": ["laravel", "postgresql", "saas", "multitenant", "api", "pedidos"],
     "license": "MIT",
     "authors": [

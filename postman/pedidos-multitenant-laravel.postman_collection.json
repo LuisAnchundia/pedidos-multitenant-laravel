@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Pedidos Multitenant API (Laravel + PostgreSQL)",
-    "description": "Colección de endpoints para probar el flujo transaccional SaaS multitenant de pedidos.",
+    "name": "PedidoFlow — Plataforma Multiempresa de Gestión de Pedidos",
+    "description": "Colección de endpoints REST para probar PedidoFlow (Laravel + PostgreSQL).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

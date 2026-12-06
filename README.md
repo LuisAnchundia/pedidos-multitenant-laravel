@@ -1,45 +1,48 @@
-# Pedidos Multitenant API — Laravel y PostgreSQL
+# PedidoFlow — Plataforma Multiempresa de Gestión de Pedidos
 
-Backend API RESTful desacoplado para el procesamiento transaccional de pedidos bajo una arquitectura **SaaS Multitenant**, desarrollado con **Laravel** y **PostgreSQL**.
+*Backend en Laravel y PostgreSQL*
 
-**Autor:** Luis Anchundia
+**PedidoFlow** es una plataforma multiempresa (*SaaS Multitenant*) que permite a distintas tiendas o distribuidoras administrar su inventario y procesar pedidos en línea desde un único backend, garantizando aislamiento estricto de datos entre empresas, control atómico de stock, máquina de estados y tareas asíncronas en cola.
+
+**Autor:** Luis Alfredo Anchundia Cruz
 
 ---
 
 ## Arquitectura y Características Principales
 
-1. **API RESTful Desacoplada (JSON):**
-   * Laravel actúa exclusivamente como capa de controladores, servicios y persistencia, respondiendo en JSON con códigos HTTP semánticos (`200`, `201`, `401`, `403`, `404`, `422`).
+1. **API RESTful Desacoplada (JSON) + Cliente SPA de demostración:**
+   * Laravel actúa como controlador central y motor de negocio respondiendo exclusivamente en JSON con códigos HTTP semánticos (`200`, `201`, `401`, `403`, `404`, `422`).
+   * En la ruta raíz (`/`) se incluye un cliente SPA ligero con modo oscuro y claro que consume directamente los endpoints `/api/*`.
 2. **Aislamiento Multitenant Estricto (`tenant_id`):**
-   * `App\Tenancy\TenantContext` (registrado en el *Service Container* como instancia *scoped* por petición).
-   * `App\Http\Middleware\EnsureTenantContext` valida el tenant activo del usuario autenticado e inyecta el contexto antes del enlazado de modelos.
-   * `App\Models\Scopes\TenantScope` + `App\Models\Concerns\BelongsToTenant` filtran automáticamente todas las consultas Eloquent a nivel de fila para evitar fugas de datos entre clientes.
+   * `App\Tenancy\TenantContext` registrado en el *Service Container* como instancia *scoped* por petición.
+   * `App\Http\Middleware\EnsureTenantContext` valida el tenant activo del usuario autenticado e inyecta el contexto antes del enlazado de modelos (`SubstituteBindings`).
+   * `App\Models\Scopes\TenantScope` + `App\Models\Concerns\BelongsToTenant` filtran automáticamente todas las consultas Eloquent a nivel de fila para evitar fugas de datos entre empresas.
 3. **Autenticación Stateless (Laravel Sanctum):**
    * Tokens Bearer transportados mediante `Authorization: Bearer <token>`.
 4. **Motor Transaccional ACID e Idempotencia:**
-   * `App\Services\OrderService` encapsula toda la creación y transición de pedidos en `DB::transaction()` utilizando bloqueo pesimista (`lockForUpdate()`) en PostgreSQL para evitar condiciones de carrera sobre el inventario.
+   * `App\Services\OrderService` encapsula toda la creación y transición de pedidos en `DB::transaction()` utilizando bloqueo pesimista (`lockForUpdate()`) en PostgreSQL para evitar sobreventa por concurrencia.
    * Soporte para cabecera `Idempotency-Key` en `POST /api/pedidos` para prevenir pedidos duplicados ante reintentos de red.
 5. **Máquina de Estados del Pedido (`App\Enums\OrderStatus`):**
    ```text
    pendiente ──▶ pagado ──▶ procesando ──▶ enviado
        │           │            │
-       └───────────┴────────────┴──▶ cancelado (rollback automático de stock)
+       └───────────┴────────────┴──▶ cancelado (devolución automática de stock)
    ```
-   * Cada transición queda auditada en `order_status_histories`.
+   * Cada cambio de estado queda auditado en `order_status_histories`.
 6. **Procesamiento Asíncrono con Laravel Queues:**
-   * `SendOrderNotificationJob`: envío asíncrono de correo de estado del pedido (`OrderStatusNotificationMail`).
+   * `SendOrderNotificationJob`: envío asíncrono de correo con el estado del pedido (`OrderStatusNotificationMail`).
    * `GenerateOrderInvoicePdfJob`: generación asíncrona de comprobante/factura en formato PDF (`SimplePdfInvoiceGenerator`), inyectado mediante interfaz (`InvoicePdfGeneratorInterface`) desde el *Service Container*.
 
 ---
 
 ## Modelo de Datos (PostgreSQL)
 
-* **`tenants`**: empresas/clientes SaaS (`name`, `slug`, `tax_id`, `email`, `is_active`).
+* **`tenants`**: empresas clientes (`name`, `slug`, `tax_id`, `email`, `is_active`).
 * **`users`**: usuarios pertenecientes a un tenant (`tenant_id`, `name`, `email`, `password`, `role`).
 * **`products`**: catálogo e inventario aislado por tenant (`tenant_id`, `sku`, `name`, `unit_price`, `stock`, `is_active`) con índice único compuesto `(tenant_id, sku)`.
 * **`orders`**: cabecera transaccional (`tenant_id`, `user_id`, `order_number`, `status`, `subtotal`, `tax`, `total`, `payment_reference`, `paid_at`, `invoice_path`, `idempotency_key`).
-* **`order_items`**: detalle de productos del pedido con snapshot de nombre y precio unitario.
-* **`order_status_histories`**: bitácora inmutable de cambios de estado.
+* **`order_items`**: detalle de productos del pedido con *snapshot* de nombre y precio unitario.
+* **`order_status_histories`**: bitácora de auditoría de transiciones de estado.
 
 ---
 
@@ -72,95 +75,73 @@ Backend API RESTful desacoplado para el procesamiento transaccional de pedidos b
 
 ## Instalación y Ejecución
 
-### Opción 1: Ejecución Local (PHP + Composer + PostgreSQL)
+### Opción 1: Ejecución con Docker Compose (Recomendada)
 
-1. Clonar el repositorio e instalar dependencias:
+```bash
+git clone https://github.com/LuisAnchundia/pedidos-multitenant-laravel.git
+cd pedidos-multitenant-laravel
+docker compose up -d --build
+```
+
+Esto levanta automáticamente:
+* **PostgreSQL 16** (puerto externo `5439`, configurable con `POSTGRES_HOST_PORT`).
+* **API Laravel + interfaz PedidoFlow** en `http://localhost:8000` (ejecuta migraciones y seeder al iniciar).
+* **Worker de Laravel Queues** procesando notificaciones y facturas PDF en segundo plano.
+
+Para reiniciar todo desde cero borrando la base de datos y volviendo a migrar y sembrar:
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+### Opción 2: Ejecución Local (PHP + Composer + PostgreSQL)
+
+1. Clonar e instalar dependencias:
    ```bash
    git clone https://github.com/LuisAnchundia/pedidos-multitenant-laravel.git
    cd pedidos-multitenant-laravel
    composer install
    ```
-
-2. Configurar variables de entorno:
+2. Configurar `.env` con las credenciales de tu PostgreSQL local:
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-   Asegúrate de crear la base de datos `pedidos_saas` en PostgreSQL y ajustar `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` en `.env`.
-
-3. Ejecutar migraciones y datos iniciales (crea 2 tenants de ejemplo):
+3. Ejecutar migraciones, datos iniciales, servidor y worker de colas:
    ```bash
    php artisan migrate --seed
-   ```
-
-4. Iniciar la API y el worker de colas en dos terminales:
-   ```bash
    php artisan serve
-   ```
-   ```bash
    php artisan queue:work
    ```
-
-### Opción 2: Ejecución con Docker Compose
-
-```bash
-docker compose up --build
-```
-Esto levanta automáticamente **PostgreSQL 16**, la **API de Laravel** en `http://localhost:8000` (con migraciones y seeder ejecutados) y el **Worker de colas**.
 
 ---
 
 ## Usuarios de Demostración (Seeder)
 
-| Tenant | Email | Contraseña |
+| Empresa (Tenant) | Email | Contraseña |
 | :--- | :--- | :--- |
 | Distribuidora Pacífico S.A. | `admin@pacifico.local` | `Password123!` |
 | Comercial Los Andes Cía. Ltda. | `admin@andes.local` | `Password123!` |
 
-Puedes importar la colección de Postman ubicada en `postman/pedidos-multitenant-laravel.postman_collection.json` para probar todos los flujos directamente.
-
----
-
-## Ejemplo Rápido con `curl`
-
-```bash
-# 1. Iniciar sesión en Tenant A
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@pacifico.local","password":"Password123!"}'
-
-# 2. Crear pedido con clave de idempotencia
-curl -X POST http://localhost:8000/api/pedidos \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer TU_TOKEN" \
-  -H "Idempotency-Key: orden-2026-001" \
-  -d '{
-    "customer_name": "Carlos Mendoza",
-    "customer_email": "carlos@ejemplo.com",
-    "items": [{"product_id": 1, "quantity": 2}]
-  }'
-
-# 3. Registrar pago (avanza máquina de estados y encola correo + factura PDF)
-curl -X PUT http://localhost:8000/api/pedidos/1/estado \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer TU_TOKEN" \
-  -d '{"status":"pagado","comment":"Pago confirmado"}'
-```
+Puedes abrir `http://localhost:8000` para probarlo visualmente o importar la colección de Postman en `postman/pedidos-multitenant-laravel.postman_collection.json`.
 
 ---
 
 ## Pruebas Automatizadas
 
-Ejecutar la suite completa (unitarias + integración multitenant y flujo transaccional):
+Ejecutar la suite completa en Docker (aislada en SQLite en memoria sin alterar tus datos de PostgreSQL):
+
+```bash
+docker compose exec -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: api ./vendor/bin/phpunit
+```
+
+O en entorno local:
 
 ```bash
 php artisan test
 ```
 
-Las pruebas verifican:
+Las pruebas verifican (`10 tests, 68 assertions`):
 * Transiciones válidas e inválidas de la máquina de estados (`OrderStatusTest`).
 * Bloqueo `401`/`403` y aislamiento total entre tenants (`AuthAndTenantIsolationTest`).
-* Descuento de inventario, atomicidad ante stock insuficiente, idempotencia, despacho de Jobs en cola, generación de PDF y devolución de stock al cancelar (`OrderWorkflowTest`).
+* Descuento atómico de inventario, *rollback* por stock insuficiente, idempotencia, despacho de Jobs en cola, generación de factura PDF y devolución de stock al cancelar (`OrderWorkflowTest`).
