@@ -162,8 +162,8 @@
   <!-- Aplicación Principal -->
   <div id="app-shell" class="min-h-screen flex bg-light-canvas dark:bg-dark-canvas">
 
-    <!-- Sidebar Izquierdo Fijo (240px) -->
-    <aside class="w-60 shrink-0 min-h-screen bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-colors duration-state-change">
+    <!-- Sidebar Izquierdo Fijo (288px) -->
+    <aside class="w-72 shrink-0 min-h-screen bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-colors duration-state-change">
       <div class="p-5 flex flex-col gap-6">
         <!-- Logo PedidoFlow -->
         <div class="flex items-center justify-between px-1">
@@ -190,7 +190,7 @@
           >
             <div class="min-w-0 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-brand-blue shrink-0" aria-hidden="true"></span>
-              <span id="active-company-label" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Distribuidora Pacífico S.A.</span>
+              <span id="active-company-label" class="font-label text-label-md leading-snug text-light-on-surface dark:text-dark-on-surface">Distribuidora Pacífico S.A.</span>
             </div>
             <span class="material-symbols-outlined text-[18px] text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" aria-hidden="true">unfold_more</span>
           </button>
@@ -199,15 +199,15 @@
             id="company-dropdown"
             role="listbox"
             aria-label="Cambiar empresa activa"
-            class="hidden absolute left-0 right-0 mt-1.5 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded shadow-xl z-30 py-1"
+            class="hidden absolute left-0 min-w-full w-max max-w-[320px] mt-1.5 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded shadow-xl z-30 py-1"
           >
-            <button type="button" data-tenant-email="admin@pacifico.local" class="company-option w-full px-3 py-2 text-left flex items-center justify-between hover:bg-light-canvas dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
-              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Distribuidora Pacífico S.A.</span>
-              <span class="material-symbols-outlined text-[16px] text-light-link dark:text-dark-link check-icon" aria-hidden="true">check</span>
+            <button type="button" data-tenant-email="admin@pacifico.local" class="company-option w-full px-3 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-light-canvas dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
+              <span class="font-label text-label-md leading-snug text-light-on-surface dark:text-dark-on-surface">Distribuidora Pacífico S.A.</span>
+              <span class="material-symbols-outlined text-[16px] text-light-link dark:text-dark-link check-icon shrink-0" aria-hidden="true">check</span>
             </button>
-            <button type="button" data-tenant-email="admin@andes.local" class="company-option w-full px-3 py-2 text-left flex items-center justify-between hover:bg-light-canvas dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
-              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Comercial Los Andes Cía. Ltda.</span>
-              <span class="material-symbols-outlined text-[16px] text-light-link dark:text-dark-link check-icon hidden" aria-hidden="true">check</span>
+            <button type="button" data-tenant-email="admin@andes.local" class="company-option w-full px-3 py-2.5 text-left flex items-center justify-between gap-3 hover:bg-light-canvas dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
+              <span class="font-label text-label-md leading-snug text-light-on-surface dark:text-dark-on-surface">Comercial Los Andes Cía. Ltda.</span>
+              <span class="material-symbols-outlined text-[16px] text-light-link dark:text-dark-link check-icon shrink-0 hidden" aria-hidden="true">check</span>
             </button>
           </div>
         </div>
