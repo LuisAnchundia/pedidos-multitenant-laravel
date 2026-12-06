@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pedidos_saas_postgres
+    environment:
+      POSTGRES_DB: pedidos_saas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pedidos_saas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pedidos_saas_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Pedidos Multitenant API"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:q5Q4i7nM1zX9cV2bN6mK8jL3hG7fD4sA2wE5rT8yU1o=
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: pedidos_saas
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./storage:/var/www/html/storage
+    command: >
+      sh -c "php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pedidos_saas_worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      APP_NAME: "Pedidos Multitenant API"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:q5Q4i7nM1zX9cV2bN6mK8jL3hG7fD4sA2wE5rT8yU1o=
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: pedidos_saas
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+    volumes:
+      - ./storage:/var/www/html/storage
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=2"]
+
+volumes:
+  postgres_data:
