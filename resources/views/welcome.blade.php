@@ -160,10 +160,35 @@
   </div>
 
   <!-- Aplicación Principal -->
-  <div id="app-shell" class="min-h-screen flex bg-light-canvas dark:bg-dark-canvas">
+  <div id="app-shell" class="min-h-screen flex flex-col md:flex-row bg-light-canvas dark:bg-dark-canvas">
 
-    <!-- Sidebar Izquierdo Fijo (288px) -->
-    <aside class="w-72 shrink-0 min-h-screen bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-colors duration-state-change">
+    <!-- Barra superior móvil (solo visible en pantallas pequeñas) -->
+    <header class="sticky top-0 z-30 md:hidden flex items-center justify-between gap-3 px-4 py-3 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="open-sidebar-btn"
+          type="button"
+          aria-label="Abrir menú de navegación"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change"
+        >
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+        <div class="w-7 h-7 rounded-sm bg-brand-blue flex items-center justify-center shrink-0 shadow-sm">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 5.5C4 4.67157 4.67157 4 5.5 4H14.5C15.3284 4 16 4.67157 16 5.5V8.5C16 9.32843 15.3284 10 14.5 10H8V16H5.5C4.67157 16 4 15.3284 4 14.5V5.5Z" fill="#FFFFFF"/>
+            <circle cx="13.5" cy="13.5" r="2.5" fill="#DBEAFE"/>
+          </svg>
+        </div>
+        <span class="font-headline text-title-sm text-light-on-surface dark:text-dark-on-surface truncate">PedidoFlow</span>
+      </div>
+      <span id="mobile-company-badge" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate max-w-[160px]">Distribuidora Pacífico S.A.</span>
+    </header>
+
+    <!-- Fondo oscuro del menú móvil -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-dark-canvas/60 z-40 md:hidden"></div>
+
+    <!-- Sidebar Izquierdo (Drawer en móvil, fijo 288px en escritorio) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[86vw] -translate-x-full md:translate-x-0 md:static md:z-auto shrink-0 min-h-screen overflow-y-auto bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-transform duration-surface-enter">
       <div class="p-5 flex flex-col gap-6">
         <!-- Logo PedidoFlow -->
         <div class="flex items-center justify-between px-1">
@@ -176,6 +201,14 @@
             </div>
             <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">PedidoFlow</span>
           </div>
+          <button
+            id="close-sidebar-btn"
+            type="button"
+            aria-label="Cerrar menú"
+            class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
         </div>
 
         <!-- Selector desplegable de empresa activa (Multitenant) -->
@@ -280,11 +313,11 @@
     </aside>
 
     <!-- Área Principal -->
-    <main class="flex-1 min-w-0 px-10 py-9">
+    <main class="flex-1 min-w-0 px-4 py-5 sm:px-6 md:px-10 md:py-9">
 
       <!-- VISTA 1: PEDIDOS (Diseño exacto de PedidoFlow) -->
-      <div id="view-pedidos" class="max-w-6xl mx-auto flex flex-col gap-7">
-        <header class="flex items-center justify-between gap-4">
+      <div id="view-pedidos" class="max-w-6xl mx-auto flex flex-col gap-6 md:gap-7">
+        <header class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-col gap-1">
             <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Pedidos</h1>
             <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
@@ -340,17 +373,17 @@
 
         <!-- Tabla de pedidos -->
         <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded overflow-hidden transition-colors duration-state-change">
-          <div class="px-6 pt-4 border-b border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-4">
-            <div role="tablist" aria-label="Filtrar pedidos por estado" class="flex items-center gap-6 overflow-x-auto">
-              <button role="tab" data-status="Todos" aria-selected="true" class="status-tab pb-3.5 border-b-2 border-light-link dark:border-dark-link text-light-link dark:text-dark-link font-label text-label-md transition-colors duration-state-change">Todos</button>
-              <button role="tab" data-status="Pendiente" aria-selected="false" class="status-tab pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Pendiente</button>
-              <button role="tab" data-status="Pagado" aria-selected="false" class="status-tab pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Pagado</button>
-              <button role="tab" data-status="Procesando" aria-selected="false" class="status-tab pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Procesando</button>
-              <button role="tab" data-status="Enviado" aria-selected="false" class="status-tab pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Enviado</button>
-              <button role="tab" data-status="Cancelado" aria-selected="false" class="status-tab pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Cancelado</button>
+          <div class="px-4 sm:px-6 pt-4 border-b border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div role="tablist" aria-label="Filtrar pedidos por estado" class="flex items-center gap-5 sm:gap-6 overflow-x-auto max-w-full">
+              <button role="tab" data-status="Todos" aria-selected="true" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-light-link dark:border-dark-link text-light-link dark:text-dark-link font-label text-label-md transition-colors duration-state-change">Todos</button>
+              <button role="tab" data-status="Pendiente" aria-selected="false" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Pendiente</button>
+              <button role="tab" data-status="Pagado" aria-selected="false" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Pagado</button>
+              <button role="tab" data-status="Procesando" aria-selected="false" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Procesando</button>
+              <button role="tab" data-status="Enviado" aria-selected="false" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Enviado</button>
+              <button role="tab" data-status="Cancelado" aria-selected="false" class="status-tab whitespace-nowrap pb-3.5 border-b-2 border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">Cancelado</button>
             </div>
 
-            <div class="pb-3 relative w-64">
+            <div class="pb-3 relative w-full sm:w-64">
               <label for="order-search" class="sr-only">Buscar pedido o cliente</label>
               <span class="material-symbols-outlined text-[18px] text-light-on-surface-subtle dark:text-dark-on-surface-subtle absolute left-3 top-2.5 pointer-events-none" aria-hidden="true">search</span>
               <input
@@ -386,8 +419,8 @@
       </div>
 
       <!-- VISTA 2: PRODUCTOS -->
-      <div id="view-productos" class="hidden max-w-6xl mx-auto flex flex-col gap-7">
-        <header class="flex items-center justify-between gap-4">
+      <div id="view-productos" class="hidden max-w-6xl mx-auto flex flex-col gap-6 md:gap-7">
+        <header class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-col gap-1">
             <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Productos</h1>
             <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
@@ -405,9 +438,9 @@
         </header>
 
         <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded overflow-hidden transition-colors duration-state-change">
-          <div class="px-6 py-4 border-b border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-4">
+          <div class="px-4 sm:px-6 py-4 border-b border-light-border dark:border-dark-border flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Inventario disponible</span>
-            <div class="relative w-64">
+            <div class="relative w-full sm:w-64">
               <span class="material-symbols-outlined text-[18px] text-light-on-surface-subtle dark:text-dark-on-surface-subtle absolute left-3 top-2 pointer-events-none" aria-hidden="true">search</span>
               <input
                 id="product-search"
@@ -436,8 +469,8 @@
       </div>
 
       <!-- VISTA 3: ESTADO API -->
-      <div id="view-api" class="hidden max-w-6xl mx-auto flex flex-col gap-7">
-        <header class="flex items-center justify-between gap-4">
+      <div id="view-api" class="hidden max-w-6xl mx-auto flex flex-col gap-6 md:gap-7">
+        <header class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-col gap-1">
             <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Estado API</h1>
             <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
@@ -594,7 +627,7 @@
 
   <!-- Modal: "+ Nuevo pedido" -->
   <div id="new-order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-canvas/70">
-    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded-lg shadow-2xl overflow-hidden">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded-lg shadow-2xl">
       <header class="px-6 py-4 border-b border-light-border dark:border-dark-border flex items-center justify-between">
         <div>
           <h2 id="modal-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Nuevo pedido</h2>
@@ -617,8 +650,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-4">
-          <div class="col-span-2 flex flex-col gap-1.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2 flex flex-col gap-1.5">
             <label for="input-product" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Producto</label>
             <select id="input-product" class="w-full px-3 py-2 rounded-sm bg-light-surface dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border-strong text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-brand-blue focus:ring-1 focus:ring-brand-blue focus:outline-none"></select>
           </div>
@@ -653,7 +686,7 @@
 
   <!-- Modal: Crear / Editar Producto -->
   <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-canvas/70">
-    <div role="dialog" aria-modal="true" class="w-full max-w-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded-lg shadow-2xl overflow-hidden">
+    <div role="dialog" aria-modal="true" class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border-strong rounded-lg shadow-2xl">
       <header class="px-6 py-4 border-b border-light-border dark:border-dark-border flex items-center justify-between">
         <h2 id="product-modal-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Nuevo producto</h2>
         <button id="close-product-modal-btn" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle">
@@ -663,7 +696,7 @@
 
       <form id="product-form" class="p-6 flex flex-col gap-4">
         <input type="hidden" id="prod-id">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1.5">
             <label for="prod-sku" class="font-label text-label-md">SKU</label>
             <input id="prod-sku" type="text" required placeholder="Ej. PAC-004" class="font-code w-full px-3 py-2 rounded-sm bg-light-surface dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border-strong text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue focus:outline-none">
@@ -673,7 +706,7 @@
             <input id="prod-name" type="text" required placeholder="Ej. Silla Ergonómica" class="w-full px-3 py-2 rounded-sm bg-light-surface dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border-strong text-body-md focus:border-brand-blue focus:ring-1 focus:ring-brand-blue focus:outline-none">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1.5">
             <label for="prod-price" class="font-label text-label-md">Precio unitario ($)</label>
             <input id="prod-price" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-sm bg-light-surface dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border-strong text-body-md tabular-nums focus:border-brand-blue focus:ring-1 focus:ring-brand-blue focus:outline-none">
@@ -814,6 +847,21 @@
         applyTheme(!document.documentElement.classList.contains('dark'));
       });
 
+      // Menú lateral móvil (drawer)
+      const sidebarEl = document.getElementById('app-sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const openMobileSidebar = () => {
+        sidebarEl.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      };
+      const closeMobileSidebar = () => {
+        sidebarEl.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      };
+      document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
       // Navegación entre las 3 vistas
       const switchView = (viewName) => {
         ['pedidos', 'productos', 'api'].forEach((v) => {
@@ -828,6 +876,7 @@
           btn.classList.toggle('text-light-on-surface-muted', !isActive);
           btn.classList.toggle('dark:text-dark-on-surface-muted', !isActive);
         });
+        closeMobileSidebar();
       };
 
       document.querySelectorAll('[data-nav-view]').forEach((btn) => {
@@ -874,6 +923,7 @@
 
         const tenantName = currentUser.tenant?.name || 'Empresa';
         document.getElementById('active-company-label').textContent = tenantName;
+        document.getElementById('mobile-company-badge').textContent = tenantName;
         document.getElementById('header-company-name').textContent = tenantName;
         document.getElementById('products-company-name').textContent = tenantName;
         document.getElementById('modal-company-name').textContent = tenantName;
@@ -1173,6 +1223,7 @@
           companyDropdown.classList.add('hidden');
           companyBtn.setAttribute('aria-expanded', 'false');
           closeDrawer();
+          closeMobileSidebar();
           await login(email, 'Password123!');
         });
       });
